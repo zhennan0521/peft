@@ -434,7 +434,7 @@ class LoraConfig(PeftConfig):
     )
     init_lora_weights: (
         bool
-        | Literal["gaussian", "eva", "olora", "pissa", "pissa_niter_[number of iters]", "corda", "loftq", "orthogonal"]
+        | Literal["gaussian", "eva", "olora", "pissa", "pissa_niter_[number of iters]", "corda", "loftq", "orthogonal", "gali"]
     ) = field(
         default=True,
         metadata={
@@ -454,7 +454,19 @@ class LoraConfig(PeftConfig):
                 "nonnegative integer. "
                 "Passing `'corda'` results in CorDA initialization. "
                 "Pass `'loftq'` to use LoftQ initialization. "
-                "Pass `'orthogonal'` for orthogonal initialization of LoRA A and B."
+                "Pass `'orthogonal'` for orthogonal initialization of LoRA A and B. "
+                "Pass `'gali'` for Gradient-Aligned LoRA Initialization (GALI) for RL. "
+                "Requires gali_config to be set with SVD cache and projection directories."
+            ),
+        },
+    )
+    gali_config: Optional[dict] = field(
+        default=None,
+        metadata={
+            "help": (
+                "Configuration for GALI initialization. Required when init_lora_weights='gali'. "
+                "Keys: svd_cache_dir (str), projection_dir (str), eta (float, default 0.7), "
+                "method (str, 'sampling'|'deterministic'), weighted_amplitude (bool), seed (int)."
             ),
         },
     )

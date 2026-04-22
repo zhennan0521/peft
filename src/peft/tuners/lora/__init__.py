@@ -18,6 +18,8 @@ from peft.utils import register_peft_method
 from .arrow import create_arrow_model
 from .config import ArrowConfig, EvaConfig, LoftQConfig, LoraConfig, LoraRuntimeConfig
 from .eva import get_eva_state_dict, initialize_lora_eva_weights
+from .gali import GaliConfig
+from .gali_init import GaliInitConfig, apply_gali_init, construct_gali_adapter
 from .gptq import GPTQLoraLinear
 from .layer import Conv2d, Conv3d, Embedding, Linear, LoraLayer, ParamWrapper
 from .model import LoraModel
@@ -29,6 +31,8 @@ __all__ = [
     "Conv3d",
     "Embedding",
     "EvaConfig",
+    "GaliConfig",
+    "GaliInitConfig",
     "GPTQLoraLinear",
     "Linear",
     "LoftQConfig",
@@ -37,6 +41,8 @@ __all__ = [
     "LoraModel",
     "LoraRuntimeConfig",
     "ParamWrapper",
+    "apply_gali_init",
+    "construct_gali_adapter",
     "create_arrow_model",
     "get_eva_state_dict",
     "initialize_lora_eva_weights",

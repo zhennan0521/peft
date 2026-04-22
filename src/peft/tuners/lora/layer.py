@@ -224,6 +224,9 @@ class LoraLayer(BaseTunerLayer):
         elif init_lora_weights == "orthogonal":
             with gather_params_ctx(self.get_base_layer().weight):
                 self.orthogonal_init(adapter_name)
+        elif isinstance(init_lora_weights, str) and init_lora_weights.lower() == "gali":
+            with gather_params_ctx(self.get_base_layer().weight):
+                self.gali_init(adapter_name)
         elif init_lora_weights:
             self.reset_lora_parameters(adapter_name, init_lora_weights)
         # call this before init of the lora variants
@@ -461,6 +464,30 @@ class LoraLayer(BaseTunerLayer):
         lora_B = torch.randn(rank // 2, self.out_features).T.mm(q_even) / 10.0
         self.lora_A[adapter_name].weight = nn.Parameter(lora_A.contiguous().to(dtype))
         self.lora_B[adapter_name].weight = nn.Parameter(lora_B.contiguous().to(dtype))
+
+    @torch.no_grad()
+    def gali_init(self, adapter_name):
+        """GALI: Gradient-Aligned LoRA Initialization for RL.
+
+        Uses precomputed SVD of W and spectral projection analysis to select
+        singular directions that align with RL gradient dynamics.
+        Requires _gali_config, _gali_layer_idx, _gali_module_name attributes
+        to be set on this layer (done by annotate_gali_layers + LoraConfig.gali_config).
+        """
+        from .gali import GaliConfig, gali_init_layer
+
+        config_dict = getattr(self, "_gali_config", None)
+        if config_dict is None:
+            raise RuntimeError(
+                "GALI init requires _gali_config attribute. "
+                "Pass gali_config in LoraConfig when using init_lora_weights='gali'."
+            )
+        if isinstance(config_dict, dict):
+            config = GaliConfig(**config_dict)
+        else:
+            config = config_dict
+
+        gali_init_layer(self, adapter_name, config)
 
     def _cache_store(self, key: str, value: Any) -> None:
         self._caches[key] = value
